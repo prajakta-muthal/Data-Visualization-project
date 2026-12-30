@@ -1,0 +1,19 @@
+data visualization summary
+total sales: 78592678.3
+
+top selling category:
+Category
+Set    39204124.03
+Name: Amount, dtype: float64
+
+top selling product:
+SKU
+J0230-SKD-M    527699.2
+Name: Amount, dtype: float64
+
+top selling state:
+ship-state
+MAHARASHTRA    13335534.14
+Name: Amount, dtype: float64
+
+data visualization is completed successfully!
