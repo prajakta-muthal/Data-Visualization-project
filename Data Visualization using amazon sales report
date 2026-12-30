@@ -1,0 +1,118 @@
+
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+import os
+
+# 1.load dataset
+df = pd.read_csv( r"C:\Users\ADMIN\Downloads\archive\Amazon Sale Report.csv",low_memory=False)
+
+
+# 2.clean column names
+df.columns = df.columns.str.strip()
+
+
+# 3.remove unnecessary columns
+df = df.loc[:, ~df.columns.str.contains("^Unnamed")]
+
+# 4.convert amount into numeric
+df["Amount"] = pd.to_numeric(df["Amount"], errors="coerce")
+
+# 5.create output folder
+os.makedirs("visualization_results", exist_ok=True)
+
+# 6.set chart style
+sns.set_style("whitegrid")
+
+# 7.category-wise sales
+category_sales = df.groupby("Category")["Amount"].sum().sort_values(ascending=False)
+plt.figure(figsize=(10, 5))
+category_sales.plot(kind="bar")
+plt.title("category-wise sales")
+plt.xlabel("category")
+plt.ylabel("total sales")
+plt.xticks(rotation=45)
+plt.tight_layout()
+plt.savefig("visualization_results/category_sales.png")
+plt.show()
+
+
+# 8.monthly sales trend
+df["Date"] = pd.to_datetime(df["Date"], format="mixed", errors="coerce", dayfirst=True)
+df["month"] = df["Date"].dt.to_period("M")
+monthly_sales = df.groupby("month")["Amount"].sum()
+plt.figure(figsize=(10, 5))
+monthly_sales.plot(kind="line", marker="o")
+plt.title("monthly sales trend")
+plt.xlabel("month")
+plt.ylabel("total sales")
+plt.xticks(rotation=45)
+plt.tight_layout()
+plt.savefig("visualization_results/monthly_sales.png")
+plt.show()
+
+
+# 9.top 10 products
+top_products = df.groupby("SKU")["Amount"].sum().nlargest(10)
+
+plt.figure(figsize=(10, 5))
+top_products.plot(kind="bar", color="orange")
+plt.title("top 10 products by sales")
+plt.xlabel("product sku")
+plt.ylabel("total sales")
+plt.xticks(rotation=45)
+plt.tight_layout()
+plt.savefig("visualization_results/top_products.png")
+plt.show()
+
+
+# 10.state-wise sales
+state_sales = df.groupby("ship-state")["Amount"].sum().nlargest(10)
+
+plt.figure(figsize=(10, 5))
+state_sales.plot(kind="bar", color="green")
+plt.title("top 10 states by sales")
+plt.xlabel("state")
+plt.ylabel("total sales")
+plt.xticks(rotation=45)
+plt.tight_layout()
+plt.savefig("visualization_results/state_sales.png")
+plt.show()
+
+
+# 11.category-wise sales distribution
+plt.figure(figsize=(8, 8))
+category_sales.plot(kind="pie", autopct="%1.1f%%")
+plt.title("category-wise sales distribution")
+plt.ylabel("")
+plt.tight_layout()
+plt.savefig("visualization_results/sales_distribution.png")
+plt.show()
+
+
+# 12.sales amount distribution
+plt.figure(figsize=(10, 5))
+plt.hist(df["Amount"].dropna(), bins=20, edgecolor="black")
+plt.title("sales amount distribution")
+plt.xlabel("sales amount")
+plt.ylabel("frequency")
+plt.tight_layout()
+plt.savefig("visualization_results/sales_histogram.png")
+plt.show()
+
+
+# 13.display summary
+print("data visualization summary")
+print("total sales:", df["Amount"].sum())
+
+print("\ntop selling category:")
+print(category_sales.head(1))
+
+print("\ntop selling product:")
+print(top_products.head(1))
+
+print("\ntop selling state:")
+print(state_sales.head(1))
+
+print("\ndata visualization is completed successfully!")
+print("all charts saved in visualization_results folder.")
